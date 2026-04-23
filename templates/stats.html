@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Statistics{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.6rem; margin-bottom:1.5rem;">Prediction Statistics</h1>
+
+<div class="stat-grid">
+  <div class="stat-box">
+    <div class="value">{{ stats.total or 0 }}</div>
+    <div class="label">Total Predictions</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:#9b2c2c;">{{ stats.malignant_count or 0 }}</div>
+    <div class="label">Malignant</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:#276749;">{{ stats.benign_count or 0 }}</div>
+    <div class="label">Benign</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:1.5rem;">
+  <h2>Average Confidence</h2>
+  <table>
+    <thead>
+      <tr><th>Class</th><th>Avg Probability</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-malignant">Malignant</span></td>
+        <td>{{ "%.2f%%"|format((stats.avg_prob_malignant or 0) * 100) }}</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-benign">Benign</span></td>
+        <td>{{ "%.2f%%"|format((stats.avg_prob_benign or 0) * 100) }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+{% if stats.total %}
+<div class="card">
+  <h2>Distribution</h2>
+  {% set benign_pct    = (stats.benign_count    / stats.total * 100) | round(1) %}
+  {% set malignant_pct = (stats.malignant_count / stats.total * 100) | round(1) %}
+  <div style="display:flex; height:28px; border-radius:8px; overflow:hidden; margin-bottom:.6rem;">
+    <div style="width:{{ malignant_pct }}%; background:#fc8181; display:flex; align-items:center; justify-content:center; font-size:.78rem; color:#742a2a; font-weight:600;">
+      {% if malignant_pct > 8 %}{{ malignant_pct }}%{% endif %}
+    </div>
+    <div style="width:{{ benign_pct }}%; background:#68d391; display:flex; align-items:center; justify-content:center; font-size:.78rem; color:#22543d; font-weight:600;">
+      {% if benign_pct > 8 %}{{ benign_pct }}%{% endif %}
+    </div>
+  </div>
+  <p style="font-size:.82rem; color:#718096;">
+    🔴 Malignant {{ malignant_pct }}% &nbsp;·&nbsp; 🟢 Benign {{ benign_pct }}%
+  </p>
+</div>
+{% endif %}
+{% endblock %}

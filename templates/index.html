@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – Breast Cancer Classifier{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.6rem; margin-bottom:1.5rem;">Dashboard</h1>
+
+<!-- Quick-stat cards -->
+<div class="stat-grid" style="margin-bottom:1.5rem;">
+  <div class="stat-box">
+    <div class="value">{{ stats.total or 0 }}</div>
+    <div class="label">Total Predictions</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:#9b2c2c;">{{ stats.malignant_count or 0 }}</div>
+    <div class="label">Malignant</div>
+  </div>
+  <div class="stat-box">
+    <div class="value" style="color:#276749;">{{ stats.benign_count or 0 }}</div>
+    <div class="label">Benign</div>
+  </div>
+  <div class="stat-box">
+    <div class="value">{{ "%.1f"|format((stats.benign_count or 0) / (stats.total or 1) * 100) }}%</div>
+    <div class="label">Benign Rate</div>
+  </div>
+</div>
+
+<!-- Recent predictions table -->
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+    <h2>Recent Predictions</h2>
+    <a href="/predict" class="btn btn-primary">+ New Prediction</a>
+  </div>
+
+  {% if predictions %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Timestamp (UTC)</th>
+        <th>Result</th>
+        <th>P(Malignant)</th>
+        <th>P(Benign)</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in predictions %}
+      <tr>
+        <td>{{ p.id }}</td>
+        <td>{{ p.timestamp }}</td>
+        <td>
+          <span class="badge badge-{{ p.prediction }}">{{ p.prediction | capitalize }}</span>
+        </td>
+        <td>{{ "%.2f%%"|format(p.prob_malignant * 100) }}</td>
+        <td>{{ "%.2f%%"|format(p.prob_benign * 100) }}</td>
+        <td><a href="/predictions/{{ p.id }}" class="btn btn-secondary" style="padding:.25rem .7rem;font-size:.8rem;">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#718096; text-align:center; padding:2rem 0;">No predictions yet. <a href="/predict">Make your first one →</a></p>
+  {% endif %}
+</div>
+{% endblock %}

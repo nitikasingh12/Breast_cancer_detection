@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Prediction #{{ record.id }}{% endblock %}
+
+{% block content %}
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem;">
+  <a href="/predictions" class="btn btn-secondary">← Back</a>
+  <h1 style="font-size:1.6rem;">Prediction #{{ record.id }}</h1>
+</div>
+
+<!-- Result summary -->
+<div class="result-box {{ record.prediction }}" style="display:block; margin-bottom:1.5rem;">
+  <div class="result-title">
+    {% if record.prediction == 'malignant' %}
+      🔴 <strong>Malignant</strong>
+    {% else %}
+      🟢 <strong>Benign</strong>
+    {% endif %}
+  </div>
+  <p style="font-size:.9rem; color:#4a5568; margin-top:.4rem;">
+    P(Malignant) = <strong>{{ "%.2f%%"|format(record.prob_malignant * 100) }}</strong> &nbsp;|&nbsp;
+    P(Benign) = <strong>{{ "%.2f%%"|format(record.prob_benign * 100) }}</strong>
+  </p>
+  <p style="font-size:.8rem; color:#718096; margin-top:.4rem;">{{ record.timestamp }} UTC</p>
+</div>
+
+<!-- Feature values table -->
+<div class="card">
+  <h2>Input Features</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Feature</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+      {% for name, value in features %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ name }}</td>
+        <td>{{ "%.5g"|format(value) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Delete button -->
+<form method="POST" action="/predictions/{{ record.id }}/delete">
+  <button type="submit" class="btn btn-danger"
+    onclick="return confirm('Permanently delete this record?')">
+    🗑 Delete Record
+  </button>
+</form>
+{% endblock %}

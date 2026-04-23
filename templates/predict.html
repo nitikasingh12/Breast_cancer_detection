@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}New Prediction{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.6rem; margin-bottom:1.5rem;">New Prediction</h1>
+
+<div class="card">
+  <h2>Enter the 30 tumour features</h2>
+  <p style="color:#718096; font-size:.85rem; margin-bottom:1.2rem;">
+    All values are numeric. Leave blanks will be rejected. See
+    <a href="/features">full feature list</a> for reference.
+  </p>
+
+  <form method="POST" action="/predict">
+    <div class="form-grid">
+      {% for name in feature_names %}
+      <div class="form-group">
+        <label>{{ name }}</label>
+        <input
+          type="number"
+          step="any"
+          name="{{ name }}"
+          placeholder="e.g. {{ defaults[loop.index0] }}"
+          value="{{ submitted.get(name, '') if submitted else '' }}"
+          required
+        />
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="margin-top:1.5rem; display:flex; gap:1rem;">
+      <button type="submit" class="btn btn-primary">Run Prediction</button>
+      <a href="/" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% if result %}
+<div class="result-box {{ result.prediction }}" style="display:block;">
+  <div class="result-title">
+    {% if result.prediction == 'malignant' %}
+      🔴 Result: <strong>Malignant</strong>
+    {% else %}
+      🟢 Result: <strong>Benign</strong>
+    {% endif %}
+  </div>
+  <p style="font-size:.9rem; color:#4a5568;">
+    P(Malignant) = <strong>{{ "%.2f%%"|format(result.probabilities.malignant * 100) }}</strong> &nbsp;|&nbsp;
+    P(Benign) = <strong>{{ "%.2f%%"|format(result.probabilities.benign * 100) }}</strong>
+  </p>
+  <p style="font-size:.8rem; color:#718096; margin-top:.5rem;">
+    Saved as record #{{ result.id }} &nbsp;·&nbsp;
+    <a href="/predictions/{{ result.id }}">View full record →</a>
+  </p>
+</div>
+{% endif %}
+{% endblock %}

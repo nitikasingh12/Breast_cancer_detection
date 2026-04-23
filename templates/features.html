@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Feature Reference{% endblock %}
+
+{% block content %}
+<h1 style="font-size:1.6rem; margin-bottom:1.5rem;">Feature Reference</h1>
+
+<div class="card">
+  <h2>30 Input Features (Wisconsin Breast Cancer Dataset)</h2>
+  <p style="color:#718096; font-size:.85rem; margin-bottom:1rem;">
+    Features are computed from a digitised image of a fine needle aspirate (FNA) of a breast mass.
+  </p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Feature Name</th><th>Example Value</th></tr>
+    </thead>
+    <tbody>
+      {% for name, example in features %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ name }}</td>
+        <td>{{ "%.5g"|format(example) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
