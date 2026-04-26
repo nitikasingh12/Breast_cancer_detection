@@ -162,6 +162,7 @@ git commit -m "Initial commit"
 git remote add origin https://github.com/YOUR_USERNAME/breast-cancer-detection.git
 git push -u origin main
 ```
+working model link is: https://breast-cancer-detection-zwz5.onrender.com/
 
 2. Go to [render.com](https://render.com) → **New → Web Service**
 3. Connect your GitHub repository
